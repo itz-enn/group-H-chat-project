@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Chat - Messaging</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --light-blue: #5ac8fa;
+            --background-gray: #f2f2f7;
+            --text-gray: #333;
+            --message-sent-bg: #3498db;
+            --message-received-bg: #e5e5ea;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-gray);
+        }
+        .sidebar {
+            width: 300px;
+            background-color: white;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+        .conversation-list {
+            padding: 10px;
+        }
+
+        .new-conversation-btn {
+            width: 100%;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .new-conversation-btn:hover {
+            background-color: var(--light-blue);
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            border-radius: 15px;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+        .conversation-item:hover {
+            background-color: #f5f5f5;
+        }
+        .conversation-item.active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            margin-right: 15px;
+            background-color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        .conversation-details {
+            flex-grow: 1;
+        }
+        .conversation-name {
+            font-weight: 600;
+            font-size: 1.2em;
+        }
+        .conversation-last-message {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            border-radius: 20px 0 0 20px;
+            overflow: hidden;
+        }
+        .chat-header {
+            background-color: var(--background-gray);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: white;
+        }
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            clear: both;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            position: relative;
+        }
+        .message-sent {
+            float: right;
+            background-color: var(--message-sent-bg);
+            color: white;
+        }
+        .message-received {
+            float: left;
+            background-color: var(--message-received-bg);
+            color: var(--text-gray);
+        }
+        .message-input {
+            display: flex;
+            padding: 15px;
+            background-color: var(--background-gray);
+            border-top: 1px solid #e0e0e0;
+        }
+        .message-input input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            margin-right: 10px;
+            background-color: white;
+        }
+        .message-input button {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .message-input button:hover {
+            background-color: var(--light-blue);
+        }
+        /* New Conversation Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        .modal-buttons button {
+            flex-grow: 1;
+            padding: 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .modal-cancel {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .modal-create {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <button class="new-conversation-btn" onclick="showNewConversationModal()">
+        + New Conversation
+    </button>
+    <div class="conversation-list" id="conversationList">
+        <!-- Conversation items will be dynamically populated -->
+    </div>
+</div>
+<div class="chat-area">
+    <div class="chat-header">
+        <div id="currentChatName">Select a conversation</div>
+        <!--        <div class="profile-avatar"></div>-->
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <!-- Messages will be dynamically populated -->
+    </div>
+    <div class="message-input">
+        <input id="messageInput" placeholder="Type a message..." type="text">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- New Conversation Modal -->
+<div class="modal" id="newConversationModal">
+    <div class="modal-content">
+        <h2>Start New Conversation</h2>
+        <input class="modal-input" id="newConversationEmail" placeholder="Enter email" type="text">
+        <input class="modal-input" id="newConversationContent" placeholder="Enter message" type="text">
+        <div class="modal-buttons">
+            <button class="modal-cancel" onclick="closeNewConversationModal()">Cancel</button>
+            <button class="modal-create" onclick="createNewConversation()">Create</button>
+        </div>
+    </div>
+</div>
+<script>
+    const authToken = localStorage.getItem('authToken');
+    let currentConversationId = null;
+
+    // Fetch recent conversations
+    function fetchRecentChats() {
+        fetch('/api/message/recent-chats', {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            },
+            cache: 'no-store'
+        })
+        .then(response => response.json())
+        .then(conversations => {
+            const conversationList = document.getElementById('conversationList');
+            conversationList.innerHTML = '';
+            conversations.recentChats.forEach(conv => {
+                const convItem = document.createElement('div');
+                convItem.className = 'conversation-item';
+                convItem.innerHTML = `
+                    <div class="conversation-avatar">${conv.username[0].toUpperCase()}</div>
+                    <div class="conversation-details">
+                        <div class="conversation-name">${conv.username}</div>
+<!--                        <div class="conversation-last-message">${conv.lastMessage}</div>-->
+                    </div>
+                `;
+                convItem.onclick = () => loadConversation(conv.id);
+                conversationList.appendChild(convItem);
+            });
+        });
+    }
+
+     function setActiveConversation(userId) {
+        const conversations = document.querySelectorAll('.conversation-item');
+        conversations.forEach(conv => {
+            conv.classList.remove('active');
+            if (conv.dataset.userId === userId) {
+                conv.classList.add('active');
+            }
+        })
+    };
+
+    // Load conversation messages
+    function loadConversation(userId) {
+        currentConversationId = userId;
+        setActiveConversation(userId);
+
+        document.getElementById('currentChatName').textContent = 'Chat with user' + userId;
+        fetch(`/api/message/conversation?receiver=${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        })
+        .then(response => response.json())
+        .then(messages => {
+        console.log
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            messages.conversation.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.sender == currentConversationId ?  'message-received': 'message-sent'}`;
+                messageDiv.textContent = msg.content;
+                chatMessages.appendChild(messageDiv);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+    }
+
+    // Send a message
+    function sendMessage() {
+        const messageInput = document.getElementById('messageInput');
+        const message = messageInput.value.trim();
+
+        if (message && currentConversationId) {
+            fetch('/api/message/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    receiver: currentConversationId,
+                    content: message
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Reload conversation to show new message
+                    loadConversation(currentConversationId);
+                    messageInput.value = '';
+                }
+            });
+        }
+    }
+
+// New Conversation Functions
+    function showNewConversationModal() {
+        document.getElementById('newConversationModal').style.display = 'block';
+    }
+
+    function closeNewConversationModal() {
+        document.getElementById('newConversationModal').style.display = 'none';
+        document.getElementById('newConversationUsername').value = '';
+    }
+
+    function createNewConversation() {
+        const email = document.getElementById('newConversationEmail');
+        const content = document.getElementById('newConversationContent');
+
+        if (email) {
+        console.log(authToken)
+            fetch('/api/message/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    email,
+                    content
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+            console.log(data)
+                if (data.sender) {
+                    // Refresh conversation list
+                    fetchRecentChats();
+                    // Load the new conversation
+                    loadConversation(data.userId);
+                    // Close modal
+                    closeNewConversationModal();
+                } else {
+                    // Handle error (user not found, etc.)
+                    alert('Could not start conversation. User not found.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while creating the conversation.');
+            });
+        }
+    }
+
+    // Initial load of recent chats
+    fetchRecentChats();
+
+    // Close modal if clicked outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('newConversationModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

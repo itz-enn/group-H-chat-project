@@ -1,0 +1,137 @@
+/* General Styles */
+body.blue-theme {
+    background-color: #f0f8ff;
+    color: #333;
+    font-family: Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.header {
+    background-color: #0078ff;
+    color: #fff;
+    text-align: center;
+    padding: 1rem;
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.content {
+    padding: 2rem;
+}
+
+/* Form and Input Styles */
+.auth-screen,
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.auth-screen form,
+.profile-content form {
+    width: 100%;
+    max-width: 300px;
+}
+
+.rounded-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 2px solid #0078ff;
+    border-radius: 25px;
+    outline: none;
+    transition: border 0.3s;
+}
+
+.rounded-input:focus {
+    border-color: #005ecb;
+}
+
+.rounded-button {
+    width: 100%;
+    background-color: #0078ff;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.rounded-button:hover {
+    background-color: #005ecb;
+}
+
+/* Main Content Layout */
+.main-content {
+    display: flex;
+    height: 500px;
+}
+
+.conversations {
+    width: 30%;
+    background-color: #e3f2fd;
+    padding: 1rem;
+    border-right: 2px solid #0078ff;
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+}
+
+#recent-chats div {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#recent-chats div:hover {
+    background-color: #d0e7ff;
+}
+
+.messages {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+}
+
+#chat-box {
+    flex-grow: 1;
+    overflow-y: auto;
+    background-color: #eef5ff;
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.message-input {
+    display: flex;
+}
+
+#message-input {
+    flex-grow: 1;
+}
+
+#send-message {
+    padding: 10px 20px;
+}
+
+/* Profile Screen */
+textarea.rounded-input {
+    height: 80px;
+}

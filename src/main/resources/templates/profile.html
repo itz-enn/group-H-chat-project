@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>User Information - Connectify</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --light-blue: #5ac8fa;
+            --background-gray: #f2f2f7;
+            --text-gray: #333;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .user-info-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 500px;
+            padding: 30px;
+        }
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 25px;
+            background-color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            font-weight: 600;
+            margin-right: 20px;
+        }
+        .user-basic-info {
+            flex-grow: 1;
+        }
+        .user-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .user-email {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .account-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .action-button {
+            padding: 8px 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .edit-profile {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        .edit-profile:hover {
+            background-color: var(--light-blue);
+        }
+        .logout {
+            background-color: #ff3b30;
+            color: white;
+        }
+        .logout:hover {
+            background-color: #ff5b50;
+        }
+        .user-details-section {
+            background-color: var(--background-gray);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+        .account-stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="user-info-container">
+    <div class="user-profile-header">
+        <div class="user-avatar" id="userInitial">U</div>
+        <div class="user-basic-info">
+            <div class="user-name" id="userName">User Name</div>
+            <div class="user-email" id="userEmail">user@example.com</div>
+            <div class="account-actions">
+                <a class="action-button edit-profile" href="/profile/edit">Edit Profile</a>
+                <a class="action-button logout" href="#" id="logoutButton">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-stats">
+        <div class="stat-item">
+            <div class="stat-number" id="messagesSent">0</div>
+            <div class="stat-label">Messages Sent</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="conversationsCount">0</div>
+            <div class="stat-label">Conversations</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="accountAge">0</div>
+            <div class="stat-label">Days Active</div>
+        </div>
+    </div>
+
+    <div class="user-details-section">
+        <div class="detail-item">
+            <span class="detail-label">Username</span>
+            <span class="detail-value" id="detailUsername">-</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Email</span>
+            <span class="detail-value" id="detailEmail">-</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Account Created</span>
+            <span class="detail-value" id="accountCreated">-</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Last Login</span>
+            <span class="detail-value" id="lastLogin">-</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Authentication token retrieval
+    const authToken = localStorage.getItem('authToken');
+
+    // Fetch user details
+    function fetchUserDetails() {
+        fetch('/api/profile', {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to fetch profile');
+            }
+            return response.json();
+        })
+        .then(profile => {
+            // Update user basic info
+            document.getElementById('userName').textContent = profile.name || profile.username;
+            document.getElementById('userEmail').textContent = profile.email;
+
+            // Set user initial in avatar
+            const userInitial = (profile.name || profile.username)[0].toUpperCase();
+            document.getElementById('userInitial').textContent = userInitial;
+
+            // Populate detailed user information
+            document.getElementById('detailUsername').textContent = profile.username;
+            document.getElementById('detailEmail').textContent = profile.email;
+
+            // Format dates
+            document.getElementById('accountCreated').textContent =
+                new Date(profile.createdAt).toLocaleDateString();
+
+            document.getElementById('lastLogin').textContent =
+                profile.lastLogin ?
+                new Date(profile.lastLogin).toLocaleString() :
+                'Never';
+
+            // Update account stats
+            document.getElementById('messagesSent').textContent = profile.messagesSent || 0;
+            document.getElementById('conversationsCount').textContent = profile.conversationsCount || 0;
+
+            // Calculate account age
+            const accountAge = Math.floor(
+                (new Date() - new Date(profile.createdAt)) / (1000 * 60 * 60 * 24)
+            );
+            document.getElementById('accountAge').textContent = accountAge;
+        })
+        .catch(error => {
+            console.error('Error fetching profile:', error);
+            alert('Failed to load user details');
+        });
+    }
+
+    // Logout functionality
+    document.getElementById('logoutButton').addEventListener('click', function(event) {
+        event.preventDefault();
+
+        // Optional: Call logout endpoint if you have one
+        fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        })
+        .finally(() => {
+            // Clear authentication token
+            localStorage.removeItem('authToken');
+            // Redirect to login page
+            window.location.href = '/login';
+        });
+    });
+
+    // Fetch user details when page loads
+    fetchUserDetails();
+</script>
+</body>
+</html>
